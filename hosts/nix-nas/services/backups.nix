@@ -240,6 +240,45 @@ in
     };
   };
 
+  nixpkgs.overlays = [
+    (final: prev: {
+      # Upstream nixpkgs is still on 1.7.0; upgrade to 2.x for global & per-backup
+      # summary metrics (restic_size_total, compression_ratio, duration, data_added, etc.).
+      prometheus-restic-exporter = final.python3Packages.buildPythonApplication rec {
+        pname = "prometheus-restic-exporter";
+        version = "2.2.1";
+        pyproject = true;
+
+        src = final.fetchFromGitHub {
+          owner = "ngosang";
+          repo = "restic-exporter";
+          rev = version;
+          sha256 = "1q9mszppifccgrhdvlvx7rszjxzzan0n2fx371kxy7qvn16h621j";
+        };
+
+        build-system = with final.python3Packages; [ setuptools ];
+        nativeBuildInputs = with final.python3Packages; [ pythonRelaxDepsHook ];
+        pythonRelaxDeps = [ "prometheus-client" ];
+        dependencies = with final.python3Packages; [ prometheus-client ];
+
+        makeWrapperArgs = [
+          "--prefix"
+          "PATH"
+          ":"
+          (lib.makeBinPath [ final.restic ])
+        ];
+
+        doCheck = false;
+
+        postInstall = ''
+          ln -s $out/bin/restic-exporter $out/bin/restic-exporter.py
+        '';
+
+        meta = prev.prometheus-restic-exporter.meta;
+      };
+    })
+  ];
+
   services.prometheus.exporters.restic = {
     enable = true;
     listenAddress = "127.0.0.1";

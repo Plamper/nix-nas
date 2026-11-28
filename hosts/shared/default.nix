@@ -48,6 +48,13 @@
     statusPage = true;
     serverTokens = false;
     enable = true;
+
+    # Reject unknown SNI / direct-IP traffic without leaking internal TLS certs
+    virtualHosts."_" = {
+      default = true;
+      rejectSSL = true;
+      locations."/".return = "444";
+    };
   };
   # Open nginx firewall Ports
   networking.firewall.allowedTCPPorts = [

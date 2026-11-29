@@ -80,7 +80,7 @@ in
       hostAddress = "192.168.100.14";
       localAddress = "192.168.100.15";
       vpnProto = "tcp";
-      vpnIP = "158.173.21.221";
+      vpnIP = "195.177.93.43";
       vpnPort = "501";
       vpnInterface = "tun0";
       containerInterface = "eth0";

@@ -33,6 +33,7 @@
   security.acme.acceptTerms = true;
   security.acme.defaults = {
     email = "felix.plamper@tuta.io";
+    keyType = "ec384";
     dnsResolver = "1.1.1.1:53";
     dnsProvider = "cloudflare";
     environmentFile = config.age.secrets."cloudflare-token".path;
@@ -45,6 +46,10 @@
     recommendedGzipSettings = true;
     recommendedOptimisation = true;
     recommendedTlsSettings = true;
+    # Override recommendedTlsSettings Groups to drop ECC P-256
+    commonHttpConfig = ''
+      ssl_conf_command Groups "X25519MLKEM768:X25519:P-384";
+    '';
     statusPage = true;
     serverTokens = false;
     enable = true;
@@ -56,6 +61,18 @@
       locations."/".return = "444";
     };
   };
+
+  # Disable NIST P-256 algorithms in OpenSSH server and client
+  # (hostKeys and KexAlgorithms already exclude P-256 by NixOS default)
+  services.openssh.settings = {
+    HostKeyAlgorithms = "-*nistp256*";
+    PubkeyAcceptedAlgorithms = "-*nistp256*";
+  };
+  programs.ssh.extraConfig = ''
+    KexAlgorithms -*nistp256*
+    HostKeyAlgorithms -*nistp256*
+    PubkeyAcceptedAlgorithms -*nistp256*
+  '';
   # Open nginx firewall Ports
   networking.firewall.allowedTCPPorts = [
     80

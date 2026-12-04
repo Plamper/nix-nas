@@ -17,8 +17,11 @@
   networking.hostName = "mailnix";
 
   # networkd enables systemd-resolved by default, which disables resolvconf and
-  # routes queries through OCI DNS instead of snm's local kresd (breaking DNSSEC/Rspamd DNSBL).
+  # routes queries through OCI DNS instead of local unbound (breaking DNSSEC/Rspamd DNSBL).
   services.resolved.enable = false;
+
+  # NixOS Mailserver (26.11+) requires an explicit caching, recursive, DNSSEC-validating resolver.
+  services.unbound.enable = true;
 
   # Swap configuration for 1 GB RAM E2.1.Micro instance
   zramSwap.enable = true;
@@ -46,7 +49,7 @@
   services.tailscale = {
     enable = true;
     openFirewall = true;
-    # Prevent Headscale's override_local_dns (1.1.1.1/9.9.9.9) from bypassing kresd
+    # Prevent Headscale's override_local_dns (1.1.1.1/9.9.9.9) from bypassing unbound
     # on 127.0.0.1, which breaks DNSSEC/DANE and triggers Spamhaus DNSBL blocks.
     extraSetFlags = [ "--accept-dns=false" ];
   };

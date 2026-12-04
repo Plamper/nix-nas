@@ -9,14 +9,6 @@
   users.groups.nextcloud-secrets.gid = 4500;
 
   age.secrets = {
-    "nextcloud" = {
-      file = ../../../secrets/nextcloud.age;
-      path = "/run/agenix-containers/nextcloud/nextcloud";
-      symlink = false;
-      owner = "root";
-      group = "nextcloud-secrets";
-      mode = "0440";
-    };
     "nc-pg-pass" = {
       file = ../../../secrets/nc-pg-pass.age;
       path = "/run/agenix-containers/nextcloud/nc-pg-pass";
@@ -109,9 +101,6 @@
           configureRedis = true;
           phpOptions."opcache.interned_strings_buffer" = "32";
           config = {
-            adminuser = "admin";
-            adminpassFile = "/run/secrets/nextcloud";
-
             # Nextcloud PostegreSQL database configuration, recommended over using SQLite
             dbtype = "pgsql";
             dbuser = "nextcloud";
@@ -243,16 +232,6 @@
 
         # Patch ffmpeg and intel vaapi driver for qsv
         nixpkgs.overlays = with pkgs; [
-          # https://github.com/NixOS/nixpkgs/issues/303074
-          # May no longer be necessary with next nixos version
-          (final: prev: {
-            jellyfin-ffmpeg = prev.jellyfin-ffmpeg.override {
-              ffmpeg_7-full = prev.ffmpeg_7-full.override {
-                withMfx = false;
-                withVpl = true;
-              };
-            };
-          })
           (final: prev: {
             intel-vaapi-driver = prev.intel-vaapi-driver.override { enableHybridCodec = true; };
           })

@@ -24,7 +24,7 @@
   };
 
   containers.jellyfin = {
-    nixpkgs = inputs.nixpkgs-unstable;
+    # nixpkgs = inputs.nixpkgs-unstable;
     autoStart = true;
     privateNetwork = true;
     privateUsers = 262144;

@@ -58,26 +58,28 @@
     in
     {
 
-      devShell = forAllSystems (
+      devShells = forAllSystems (
         system:
         let
           pkgs = import nixpkgs {
             inherit system;
           };
         in
-        pkgs.mkShell {
-          nativeBuildInputs = with pkgs; [
-            nix
-            agenix.packages.${system}.default
-            nixd
-            nixfmt
-            git
-            wireguard-tools
-            deploy-rs.packages.${system}.default
-            qrencode
-            rclone
-            restic
-          ];
+        {
+          default = pkgs.mkShell {
+            nativeBuildInputs = with pkgs; [
+              nix
+              agenix.packages.${system}.default
+              nixd
+              nixfmt
+              git
+              wireguard-tools
+              deploy-rs.packages.${system}.default
+              qrencode
+              rclone
+              restic
+            ];
+          };
         }
       );
 

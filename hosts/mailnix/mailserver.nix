@@ -49,8 +49,11 @@ in
 
     x509.useACMEHost = config.mailserver.fqdn;
 
-    enableImap = true;
-    enableSubmission = true;
+    listeners = {
+      imap.enable = true;
+      submission.enable = true;
+      manageSieve.enable = true;
+    };
 
     dkim.enable = true;
 
@@ -60,7 +63,6 @@ in
       autoIndex = true;
       fallback = false;
     };
-    enableManageSieve = true;
 
     mailboxes = {
       Drafts = {

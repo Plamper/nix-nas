@@ -37,7 +37,7 @@
     dnsResolver = "1.1.1.1:53";
     dnsProvider = "cloudflare";
     environmentFile = config.age.secrets."cloudflare-token".path;
-    extraLegoFlags = [ "--dns.propagation-wait=120s" ]; # Dns Propagation check does not work
+    extraLegoFlags = [ "--dns.propagation.wait=120s" ]; # Dns Propagation check does not work
   };
 
   # All servers have default nginx set

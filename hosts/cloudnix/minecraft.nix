@@ -27,8 +27,8 @@ let
     "lithostitched"
     "lithosphere"
     "wwoo:beta"
-    "nullscape"
-    "incendium:alpha"
+    "betternether"
+    "betterend"
 
     # Structures: Dungeons and Taverns + vanilla-friendly overhauls, Towns and Towers, spacing
     "dungeons-and-taverns"
@@ -62,6 +62,12 @@ let
     "styled-chat"
     "styledplayerlist"
     "universal-graves"
+    "lootr"
+    "server-tree-feller"
+    "inventory-sorting"
+    "sdlink"
+    "lock-end"
+    "set-world-spawn-point"
   ];
 in
 {
@@ -115,17 +121,18 @@ in
       JVM_XX_OPTS = "-XX:+UseZGC";
 
       # Server settings
-      MOTD = "SMP (26.3)";
+      MOTD = "Version 26.3";
       SEED = "0";
       DIFFICULTY = "hard";
       MODE = "survival";
       MAX_PLAYERS = "20";
       ONLINE_MODE = "TRUE";
-      ENABLE_WHITELIST = "TRUE";
-      ENFORCE_WHITELIST = "TRUE";
-      VIEW_DISTANCE = "12";
-      SIMULATION_DISTANCE = "8";
-      SPAWN_PROTECTION = "0";
+      # Whitelisting is handled by Simple Discord Link (sdlink) Access Control
+      ENABLE_WHITELIST = "FALSE";
+      ENFORCE_WHITELIST = "FALSE";
+      VIEW_DISTANCE = "6";
+      SIMULATION_DISTANCE = "6";
+      SPAWN_PROTECTION = "30";
       ALLOW_FLIGHT = "TRUE";
 
       # Modrinth mod management

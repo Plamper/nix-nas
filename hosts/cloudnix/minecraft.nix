@@ -28,7 +28,7 @@ let
     "lithosphere"
     "wwoo:beta"
     "nullscape"
-    "incendium"
+    "incendium:alpha"
 
     # Structures: Dungeons and Taverns + vanilla-friendly overhauls, Towns and Towers, spacing
     "dungeons-and-taverns"

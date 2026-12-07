@@ -63,11 +63,12 @@ let
     "styledplayerlist"
     "universal-graves"
     "lootr"
-    "server-tree-feller"
+    "hts-treechop-recontinued"
     "inventory-sorting"
     "sdlink"
     "lock-end"
     "set-world-spawn-point"
+    "travelersbackpack"
   ];
 in
 {

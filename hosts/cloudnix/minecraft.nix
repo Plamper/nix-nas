@@ -69,6 +69,7 @@ let
     "lock-end"
     "set-world-spawn-point"
     "travelersbackpack"
+    "rei"
   ];
 in
 {

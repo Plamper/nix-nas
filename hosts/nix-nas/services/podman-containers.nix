@@ -1,5 +1,6 @@
 { config, pkgs, ... }:
 let
+  typstEditorImage = "ghcr.io/fl-grtg/typst-editor:stable";
   noto-cjk-serif = pkgs.fetchzip {
     url = "https://github.com/notofonts/noto-cjk/releases/download/Serif2.003/05_NotoSerifCJKOTF.zip";
     hash = "sha256-yZfDZ3tHIgp/GPLbYJ5GQqS7pThC1kW8lxSv23AFVpQ=";
@@ -104,6 +105,10 @@ in
     "Z /var/muse 0770 podman podman -"
     "d /mnt/data-pool/typst 0770 podman podman -"
     "Z /mnt/data-pool/typst 0770 podman podman -"
+    "d /var/lib/typst-editor 0750 podman podman -"
+    "d /var/lib/typst-editor/compiler-assets 0770 podman podman -"
+    "d /var/cache/typst-compiler 0770 podman podman -"
+    "d /run/typst-compiler-socket 0700 podman podman -"
   ];
 
   fonts.fontDir.enable = true;
@@ -158,10 +163,54 @@ in
     volumes = fontVolumes;
   };
 
-  # Configure the OCI Container
-  virtualisation.oci-containers.containers."typst-editor" = {
-    image = "ghcr.io/fl-grtg/typst-editor:main";
+  # Configure the OCI Containers for Typst Editor (app + isolated compiler)
+  virtualisation.oci-containers.containers."typst-compiler" = {
+    image = typstEditorImage;
     autoStart = true;
+    podman.user = "podman";
+    user = "999:999";
+    entrypoint = "uvicorn";
+    cmd = [
+      "backend.compiler:app"
+      "--uds"
+      "/run/typst/compiler.sock"
+      "--no-access-log"
+    ];
+    capabilities.ALL = false;
+
+    environment = {
+      DATA_DIR = "/var/cache/typst";
+      FONTS_DIR = "/app/compiler-assets/fonts";
+      TYPST_PACKAGE_PATH = "/app/compiler-assets/packages";
+    };
+
+    volumes = [
+      "/run/typst-compiler-socket:/run/typst:U"
+      "/var/lib/typst-editor/compiler-assets:/app/compiler-assets:ro"
+      "/var/cache/typst-compiler:/var/cache/typst:U"
+    ]
+    ++ fontVolumes;
+
+    extraOptions = [
+      "--read-only"
+      "--tmpfs=/tmp:size=1g,noexec,nosuid,nodev"
+      "--security-opt=no-new-privileges"
+      "--pids-limit=100"
+      "--health-cmd=python -c \"import httpx; httpx.Client(transport=httpx.HTTPTransport(uds='/run/typst/compiler.sock')).get('http://compiler/healthz').raise_for_status()\""
+      "--health-start-period=30s"
+      "--health-interval=30s"
+      "--health-timeout=5s"
+      "--log-opt=max-size=10m"
+      "--log-opt=max-file=3"
+    ];
+
+    labels."io.containers.autoupdate" = "registry";
+  };
+
+  virtualisation.oci-containers.containers."typst-editor" = {
+    image = typstEditorImage;
+    autoStart = true;
+    dependsOn = [ "typst-compiler" ];
     podman.user = "podman";
     user = "999:999";
     capabilities.ALL = false;
@@ -174,6 +223,7 @@ in
       DATA_DIR = "/app/data";
       HOST = "0.0.0.0";
       PORT = "8978";
+      TYPST_SOCKET = "/run/typst/compiler.sock";
       TRUST_PROXY = "true";
       COOKIE_SECURE = "true";
       OIDC_ISSUER_URL = "https://idm.plamper.org/oauth2/openid/typst";
@@ -191,6 +241,8 @@ in
 
     volumes = [
       "/mnt/data-pool/typst:/app/data:U"
+      "/run/typst-compiler-socket:/run/typst:ro"
+      "/var/lib/typst-editor/compiler-assets:/app/compiler-assets:U"
     ]
     ++ fontVolumes;
 
@@ -198,6 +250,7 @@ in
       "--security-opt=no-new-privileges"
       "--stop-timeout=15"
       "--log-opt=max-size=10m"
+      "--log-opt=max-file=3"
     ];
 
     labels."io.containers.autoupdate" = "registry";

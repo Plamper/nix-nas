@@ -109,6 +109,11 @@
       "jellyfin_users".overwriteMembers = false;
       "git_users".overwriteMembers = false;
       "git_admins".overwriteMembers = false;
+      "fitness_tournament_organizers".overwriteMembers = false;
+      "fitness_tournament_players" = {
+        overwriteMembers = false;
+        members = [ "fitness_tournament_organizers" ];
+      };
     };
     systems.oauth2 = {
       "nextcloud" = {
@@ -213,6 +218,26 @@
             "openid"
             "profile"
             "email"
+          ];
+        };
+      };
+      "fitness-tournament" = {
+        displayName = "Fitness Tournament";
+        originUrl = "https://fitness.plamper.org/auth/callback";
+        originLanding = "https://fitness.plamper.org/";
+        preferShortUsername = true;
+        scopeMaps = {
+          "fitness_tournament_players" = [
+            "openid"
+            "profile"
+            "email"
+            "groups"
+          ];
+          "fitness_tournament_organizers" = [
+            "openid"
+            "profile"
+            "email"
+            "groups"
           ];
         };
       };
